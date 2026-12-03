@@ -42,6 +42,7 @@
   <div style="margin-top: 15px;">
     <label>Minutos +/-:</label><br>
     <input type="number" id="minutos">
+    <label id="labelMinutos" style="margin-left: 10px;"></label>
 
     <div class="linha" style="margin-top:10px;">
       Resultado: <strong id="resultadoMinutos">--:--</strong>
@@ -53,8 +54,10 @@
   const INTERVAL_DURATION = 60
   const TOLERANCE = 18
   const MINUTES = 48
+
   const inputHora = document.getElementById('horaEntrada')
   const inputMinutos = document.getElementById('minutos')
+  const labelMinutos = document.getElementById('labelMinutos')
 
   function adicionarMinutos(data, minutos) {
     return new Date(data.getTime() + minutos * 60000)
@@ -72,7 +75,7 @@
     })
   }
 
-  inputHora.addEventListener('input', () => {
+  function calcularHora() {
     const valor = inputHora.value
 
     if (!valor) return
@@ -92,7 +95,7 @@
     setDiv('horarioExato', horarioExato)
     setDiv('mais18', mais18)
     setDiv('menos18', menos18)
-  })
+  }
 
   function calcularMinutos() {
     const valorHora = inputHora.value
@@ -106,22 +109,26 @@
 
     const horarioExato = adicionarMinutos(base, (8 * 60 + MINUTES) + INTERVAL_DURATION)
     const minutos = Number(inputMinutos.value || 0)
+    const resultado = adicionarMinutos(horarioExato, minutos)
 
-    let resultado
-
-    if (minutos < 0) {
-      resultado = adicionarMinutos(horarioExato, -TOLERANCE + minutos)
-    } else if (minutos > 0) {
-      resultado = adicionarMinutos(horarioExato, TOLERANCE + minutos)
+    if (minutos > TOLERANCE) {
+      labelMinutos.textContent = 'Horas Extras'
+      labelMinutos.style.color = 'green'
+    } else if (minutos < -TOLERANCE) {
+      labelMinutos.textContent = 'Horas Faltantes'
+      labelMinutos.style.color = 'red'
     } else {
-      resultado = horarioExato
+      labelMinutos.textContent = 'Horas Normais'
+      labelMinutos.style.color = ''
     }
 
-    document.getElementById('resultadoMinutos').textContent = formatarHora(resultado)
+    if (inputMinutos.value == '') labelMinutos.textContent = ''
+    setDiv('resultadoMinutos', resultado)
   }
 
-  inputMinutos.addEventListener('input', calcularMinutos)
+  inputHora.addEventListener('input', calcularHora)
   inputHora.addEventListener('input', calcularMinutos)
+  inputMinutos.addEventListener('input', calcularMinutos)
 </script>
 
 </body>
