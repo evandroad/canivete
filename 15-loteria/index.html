@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Gerador de números para loteria</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="lottery-app">
+    <a class="back-link" href="../">← Voltar aos projetos</a>
+
+    <header class="page-header">
+      <h1>Gerador de números</h1>
+      <p>Monte uma combinação aleatória ou experimente uma distribuição equilibrada para o seu próximo jogo.</p>
+    </header>
+
+    <section class="panel controls" aria-labelledby="settings-title">
+      <h2 id="settings-title">Configure seu jogo</h2>
+
+      <div class="field">
+        <label for="lottery">Loteria</label>
+        <select id="lottery" class="field-control">
+          <option value="megasena">Mega-Sena — 6 de 60</option>
+          <option value="lotofacil">Lotofácil — 15 de 25</option>
+          <option value="quina">Quina — 5 de 80</option>
+          <option value="custom">Personalizado</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="max-number">Sortear números até</label>
+          <input id="max-number" class="field-control" type="number" min="2" max="99" value="60" inputmode="numeric">
+          <small>O menor número será 1.</small>
+        </div>
+        <div class="field">
+          <label for="number-count">Quantos números escolher</label>
+          <input id="number-count" class="field-control" type="number" min="1" max="60" value="6" inputmode="numeric">
+          <small id="count-hint">Padrão da Mega-Sena: 6 números.</small>
+        </div>
+      </div>
+
+      <fieldset class="strategy-options">
+        <legend>Como escolher?</legend>
+        <label class="radio-option">
+          <input type="radio" name="strategy" value="random" checked>
+          <span>
+            <strong>Aleatório</strong>
+            <small>Todas as combinações possíveis podem ser sorteadas.</small>
+          </span>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="strategy" value="balanced">
+          <span>
+            <strong>Equilibrado</strong>
+            <small>Busca variar pares/ímpares e espalhar números pelas faixas.</small>
+          </span>
+        </label>
+      </fieldset>
+
+      <button id="generate" class="primary-button" type="button">Sortear números</button>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="results" class="panel results" aria-labelledby="results-title" hidden>
+      <div class="results-heading">
+        <div>
+          <p class="eyebrow">Sua combinação</p>
+          <h2 id="results-title">Números sorteados</h2>
+        </div>
+        <button id="copy" class="secondary-button" type="button">Copiar</button>
+      </div>
+      <ol id="number-list" class="number-list" aria-label="Números escolhidos"></ol>
+      <div class="statistics">
+        <h3>Resumo estatístico</h3>
+        <div id="statistics-list" class="statistics-list"></div>
+      </div>
+      <p class="disclaimer">
+        O resumo não usa resultados históricos: descreve apenas esta combinação. Sorteios são aleatórios; nenhuma combinação ou estratégia aumenta a chance de ganhar.
+      </p>
+    </section>
+
+    <footer>
+      <span>Feito para ajudar a montar seu jogo.</span>
+      <span>Jogue com responsabilidade.</span>
+    </footer>
+  </main>
+</body>
+</html>

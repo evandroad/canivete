@@ -664,6 +664,163 @@ h1 {
   margin-bottom: 15px;
 }
 
+.bmi-app .weight-scale {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #111827;
+}
+
+.bmi-app .weight-scale-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #9ca3af;
+  font-size: 0.8rem;
+}
+
+.bmi-app .weight-scale-heading strong {
+  color: #bfdbfe;
+  text-align: right;
+}
+
+.bmi-app .weight-scale-range {
+  margin: 5px 0 0;
+  color: #e5e7eb;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.bmi-app .weight-scale-track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  margin: 24px 0 7px;
+  overflow: visible;
+  border-radius: 999px;
+  background: #334155;
+}
+
+.bmi-app .weight-scale-segment {
+  display: block;
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+.bmi-app .weight-scale-segment:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.bmi-app .weight-scale-segment:nth-last-child(2) {
+  border-radius: 0 999px 999px 0;
+}
+
+.bmi-app .weight-scale-segment.underweight,
+.bmi-app .weight-scale-swatch.underweight {
+  background: #60a5fa;
+}
+
+.bmi-app .weight-scale-segment.normal,
+.bmi-app .weight-scale-swatch.normal {
+  background: #34d399;
+}
+
+.bmi-app .weight-scale-segment.overweight,
+.bmi-app .weight-scale-swatch.overweight {
+  background: #facc15;
+}
+
+.bmi-app .weight-scale-segment.obesity-one,
+.bmi-app .weight-scale-swatch.obesity-one {
+  background: #fb923c;
+}
+
+.bmi-app .weight-scale-segment.obesity-two,
+.bmi-app .weight-scale-swatch.obesity-two {
+  background: #f87171;
+}
+
+.bmi-app .weight-scale-segment.obesity-three,
+.bmi-app .weight-scale-swatch.obesity-three {
+  background: #dc2626;
+}
+
+.bmi-app .weight-scale-marker {
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  width: 3px;
+  height: 30px;
+  transform: translateX(-1px);
+  border-radius: 3px;
+  background: #f9fafb;
+  box-shadow: 0 0 0 1px rgba(17, 24, 39, 0.7);
+}
+
+.bmi-app .weight-scale-axis {
+  display: flex;
+  justify-content: space-between;
+  color: #9ca3af;
+  font-size: 0.7rem;
+}
+
+.bmi-app .weight-scale-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.bmi-app .weight-scale-legend-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #d1d5db;
+}
+
+.bmi-app .weight-scale-legend-item.is-current {
+  border-color: #60a5fa;
+  background: #1e293b;
+}
+
+.bmi-app .weight-scale-swatch {
+  flex: 0 0 9px;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+
+.bmi-app .weight-scale-legend-item strong,
+.bmi-app .weight-scale-legend-item small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.bmi-app .weight-scale-legend-item strong {
+  font-size: 0.72rem;
+}
+
+.bmi-app .weight-scale-legend-item small {
+  margin-top: 2px;
+  color: #9ca3af;
+  font-size: 0.68rem;
+}
+
+.bmi-app .weight-scale-position {
+  margin: 10px 0 0;
+  color: #bfdbfe;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
 .bmi-app label {
   display: block;
   margin-bottom: 5px;
@@ -712,28 +869,6 @@ h1 {
 
 .bmi-app .dark {
   background: #c2c2c2;
-}
-
-.bmi-app .table-responsive {
-  overflow-x: auto;
-}
-
-.bmi-app table {
-  width: 100%;
-  margin-top: 20px;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-.bmi-app th,
-.bmi-app td {
-  padding: 8px;
-  border-bottom: 1px solid #475569;
-  text-align: center;
-}
-
-.bmi-app .highlight {
-  font-weight: bold;
 }
 
 .bmi-app .app-footer {

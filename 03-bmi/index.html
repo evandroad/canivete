@@ -7,21 +7,37 @@
   <link rel="shortcut icon" type="image/png" href="bmi.png"/>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../project-navigation.css">
   <title>BMI</title>
 </head>
 <body class="bmi-app">
+  <a class="project-back-link" href="../">← Voltar aos projetos</a>
   <main>
     <div class="app-panel bmi-card">
       <h1>⚖️ BMI Calculator</h1>
 
       <div class="input-group">
-        <label>Height (cm)</label>
+        <label for="altura">Height (cm)</label>
         <input class="app-input" type="number" id="altura" placeholder="Enter your height in centimeters" autofocus>
       </div>
 
       <div class="input-group">
-        <label>Weight (kg)</label>
+        <label for="peso">Weight (kg)</label>
         <input class="app-input" type="number" id="peso" placeholder="Enter your weight in Kilograms">
+        <section id="weight-scale" class="weight-scale" hidden aria-label="Faixa de peso pelo IMC">
+          <div class="weight-scale-heading" aria-live="polite">
+            <span>Faixa de IMC</span>
+            <strong id="weight-scale-class"></strong>
+          </div>
+          <p id="weight-scale-range" class="weight-scale-range"></p>
+          <div id="weight-scale-track" class="weight-scale-track" role="img"></div>
+          <div class="weight-scale-axis" aria-hidden="true">
+            <span>0 kg</span>
+            <span id="weight-scale-axis-max"></span>
+          </div>
+          <div id="weight-scale-legend" class="weight-scale-legend"></div>
+          <p id="weight-scale-position" class="weight-scale-position" aria-live="polite"></p>
+        </section>
       </div>
 
       <div class="buttons">
@@ -30,48 +46,6 @@
       </div>
 
       <div id="alert"></div>
-
-      <div class="table-responsive">
-        <table class="table table-sm table-hover table-condensed tabela">
-          <thead>
-            <th>BMI</th>
-            <th>CLASSIFICATION</th>
-            <th id='t'></th>
-          </thead>
-          <tbody>
-            <tr id="m">
-              <td>LESS THAN 18,5</td>
-              <td>THINNESS</td>
-              <td id="mm"></td>
-            </tr>
-            <tr id="n">
-              <td>BETWEEN 18,5 e 24,9</td>
-              <td>NORMAL</td>
-              <td id="nn"></td>
-            </tr>
-            <tr id="s">
-              <td>BETWEEN 25 e 29,9</td>
-              <td>OVER WEIGHT</td>
-              <td id="ss"></td>
-            </tr>
-            <tr id="o1">
-              <td>BETWEEN 30 e 34,9</td>
-              <td>OBESITY I</td>
-              <td id="o"></td>
-            </tr>
-            <tr id="o2">
-              <td>BETWEEN 35 e 39,9</td>
-              <td>OBESITY II</td>
-              <td id="oo"></td>
-            </tr>
-            <tr id="o3">
-              <td>BIGGER THEN 40</td>
-              <td>OBESITY III</td>
-              <td id="ooo"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </div>
 
     <footer class="app-footer">
@@ -86,17 +60,118 @@
   </main>
 
   <script>
-    function calculo() {
-      document.getElementById("m").className = ''
-      document.getElementById("n").className = ''
-      document.getElementById("s").className = ''
-      document.getElementById("o1").className = ''
-      document.getElementById("o2").className = ''
-      document.getElementById("o3").className = ''
+    const bmiRanges = [
+      { name: 'Magreza', min: 0, max: 18.5, color: 'underweight' },
+      { name: 'Normal', min: 18.5, max: 25, color: 'normal' },
+      { name: 'Sobrepeso', min: 25, max: 30, color: 'overweight' },
+      { name: 'Obesidade I', min: 30, max: 35, color: 'obesity-one' },
+      { name: 'Obesidade II', min: 35, max: 40, color: 'obesity-two' },
+      { name: 'Obesidade III', min: 40, max: Infinity, color: 'obesity-three' }
+    ]
 
+    function formatWeight(weight) {
+      return weight.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    }
+
+    function formatBmi(bmi) {
+      return bmi.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+    }
+
+    function updateWeightScale() {
+      const height = Number(document.getElementById('altura').value)
+      const weight = Number(document.getElementById('peso').value)
+      const scale = document.getElementById('weight-scale')
+
+      if (!Number.isFinite(height) || !Number.isFinite(weight) || height <= 0 || weight <= 0) {
+        scale.hidden = true
+        return
+      }
+
+      const bmi = Number((weight * 10000 / (height * height)).toFixed(1))
+      const currentIndex = bmiRanges.findIndex(range => bmi < range.max)
+      const currentRange = bmiRanges[currentIndex]
+      const thresholdWeight = bmiValue => bmiValue * height * height / 10000
+      const minWeight = thresholdWeight(currentRange.min)
+      const maxWeight = Number.isFinite(currentRange.max) ? thresholdWeight(currentRange.max) : Infinity
+      const highestThreshold = thresholdWeight(40)
+      const axisMax = Math.ceil(Math.max(weight * 1.1, highestThreshold * 1.15) / 5) * 5
+      const scaleTrack = document.getElementById('weight-scale-track')
+      const markerPosition = Math.min(100, Math.max(0, weight / axisMax * 100))
+
+      document.getElementById('weight-scale-class').textContent = currentRange.name
+      document.getElementById('weight-scale-range').textContent = currentRange.min === 0
+        ? `Abaixo de ${formatWeight(maxWeight)} kg`
+        : Number.isFinite(maxWeight)
+          ? `${formatWeight(minWeight)} a ${formatWeight(maxWeight)} kg`
+          : `A partir de ${formatWeight(minWeight)} kg`
+      document.getElementById('weight-scale-axis-max').textContent = `${formatWeight(axisMax)} kg`
+
+      const segments = bmiRanges.map((range, index) => {
+        const segmentStart = thresholdWeight(range.min)
+        const segmentEnd = Number.isFinite(range.max) ? thresholdWeight(range.max) : axisMax
+        const segment = document.createElement('span')
+        segment.className = `weight-scale-segment ${range.color}`
+        segment.style.width = `${Math.max(0, (segmentEnd - segmentStart) / axisMax * 100)}%`
+        segment.title = range.name
+        return segment
+      })
+      const marker = document.createElement('span')
+      marker.className = 'weight-scale-marker'
+      marker.style.left = `${markerPosition}%`
+      segments.push(marker)
+      scaleTrack.replaceChildren(...segments)
+      scaleTrack.setAttribute(
+        'aria-label',
+        `${formatWeight(weight)} kg. ${currentRange.name}, ${document.getElementById('weight-scale-range').textContent}.`
+      )
+
+      const legend = document.getElementById('weight-scale-legend')
+      legend.replaceChildren(...bmiRanges.map((range, index) => {
+        const rangeStart = thresholdWeight(range.min)
+        const rangeEnd = Number.isFinite(range.max) ? thresholdWeight(range.max) : Infinity
+        const item = document.createElement('div')
+        item.className = `weight-scale-legend-item${index === currentIndex ? ' is-current' : ''}`
+        const swatch = document.createElement('span')
+        swatch.className = `weight-scale-swatch ${range.color}`
+        swatch.setAttribute('aria-hidden', 'true')
+        const details = document.createElement('span')
+        const name = document.createElement('strong')
+        name.textContent = range.name
+        const bmiLimits = document.createElement('small')
+        bmiLimits.textContent = range.min === 0
+          ? `IMC < ${formatBmi(range.max)}`
+          : Number.isFinite(range.max)
+            ? `IMC ${formatBmi(range.min)}–${formatBmi(range.max)}`
+            : `IMC ≥ ${formatBmi(range.min)}`
+        const limits = document.createElement('small')
+        limits.textContent = range.min === 0
+          ? `Peso até ${formatWeight(rangeEnd)} kg`
+          : Number.isFinite(rangeEnd)
+            ? `Peso ${formatWeight(rangeStart)}–${formatWeight(rangeEnd)} kg`
+            : `Peso a partir de ${formatWeight(rangeStart)} kg`
+        details.append(name, bmiLimits, limits)
+        item.append(swatch, details)
+        return item
+      }))
+
+      if (Number.isFinite(maxWeight)) {
+        const position = Math.min(100, Math.max(0, (weight - minWeight) / (maxWeight - minWeight) * 100))
+        document.getElementById('weight-scale-position').textContent =
+          `${formatWeight(weight)} kg — ${Math.round(position)}% da faixa de ${currentRange.name}.`
+      } else {
+        document.getElementById('weight-scale-position').textContent =
+          `${formatWeight(weight)} kg — ${formatWeight(weight - minWeight)} kg acima do início da faixa.`
+      }
+
+      scale.hidden = false
+    }
+
+    document.getElementById('altura').addEventListener('input', updateWeightScale)
+    document.getElementById('peso').addEventListener('input', updateWeightScale)
+
+    function calculo() {
       var peso = document.getElementById('peso').value
       var altura = document.getElementById('altura').value
-      const calc = (v) => (v * altura * altura / 10000).toFixed(1)
       const setClass = (el, v) => document.getElementById(el).className = v
 
       var imc = parseFloat(10000 * (peso / (altura * altura)))
@@ -105,56 +180,30 @@
 
       if (imc <= 18.49) {
         setClass('alert', 'alert danger')
-        setClass('m', 'alert danger')
       }
       if (imc >= 18.5 && imc <= 24.99) {
         setClass('alert', 'alert success')
-        setClass('n', 'alert success')
       }
       if (imc >= 25 && imc <= 29.99) {
         setClass('alert', 'alert warning')
-        setClass('s', 'alert warning')
       }
       if (imc >= 30 && imc <= 34.99) {
         setClass('alert', 'alert info')
-        setClass('o1', 'alert info')
       }
       if (imc >= 35 && imc <= 39.99) {
         setClass('alert', 'alert dark')
-        setClass('o2', 'alert dark')
       }
       if (imc >= 40) {
         setClass('alert', 'alert danger')
-        setClass('o3', 'alert danger')
       }
-
-      document.getElementById('mm').innerHTML = `0 - ${calc(18.5)}`
-      document.getElementById('nn').innerHTML = `${calc(18.5)} - ${calc(25)}`
-      document.getElementById('ss').innerHTML = `${calc(25)} - ${calc(30)}`
-      document.getElementById('o').innerHTML = `${calc(30)} - ${calc(35)}`
-      document.getElementById('oo').innerHTML = `${calc(35)} - ${calc(40)}`
-      document.getElementById('ooo').innerHTML = `< - ${calc(40)}`
-      document.getElementById('t').innerHTML = `PESO`
     }
 
     function limpar() {
       document.getElementById('peso').value = ''
       document.getElementById('altura').value = ''
+      updateWeightScale()
       document.getElementById("alert").innerHTML = ''
       document.getElementById("alert").className = ''
-      document.getElementById("m").className = ''
-      document.getElementById("n").className = ''
-      document.getElementById("s").className = ''
-      document.getElementById("o1").className = ''
-      document.getElementById("o2").className = ''
-      document.getElementById("o3").className = ''
-      document.getElementById('mm').innerText = ''
-      document.getElementById('nn').innerText = ''
-      document.getElementById('ss').innerText = ''
-      document.getElementById('o').innerText = ''
-      document.getElementById('oo').innerText = ''
-      document.getElementById('ooo').innerText = ''
-      document.getElementById('t').innerText = ''
       document.getElementById('altura').focus()
     }
   </script>    

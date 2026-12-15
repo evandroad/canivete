@@ -11,3 +11,4 @@ Coleção de projetos pessoais disponíveis em [canivetedev.netlify.app](https:/
 - **Calculadora de Horário de Trabalho:** Calcule o horário de trabalho com base em horas trabalhadas e pausas.
 - **Calculadora de IMC:** calcula o Índice de Massa Corporal e apresenta sua classificação.
 - **Perfil de Evandro:** página pessoal com informações, redes sociais e projetos.
+- **Gerador de Números para Loteria:** monta combinações aleatórias ou equilibradas para loterias.
